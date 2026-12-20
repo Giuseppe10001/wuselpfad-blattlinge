@@ -45,7 +45,7 @@ body{background:radial-gradient(ellipse at 18% 0,#28545b 0,transparent 46%),radi
  <div class="stage-tag" id="stageTag">BEREIT</div>
  <div class="overlay" id="overlay"><div class="card"><div class="eyebrow" id="overlayLabel">EINSATZ 01</div><h3 id="overlayTitle">Bereit?</h3><p id="storyText" class="story-text" hidden></p><p id="overlayText"></p><button class="primary" id="overlayBtn">Spiel starten →</button></div></div>
 </section>
-<div class="transport"><div class="transport-left"><button id="pauseBtn" class="primary">▶ Start</button><button id="resetBtn" class="quiet" title="Level neu starten">↻ <span>Neu</span></button><button id="speedBtn" class="quiet" title="Geschwindigkeit ändern">1×</button></div><div class="time"><span>Zeit</span> <b id="timer">00:00</b></div></div>
+<div class="transport"><div class="transport-left"><button id="pauseBtn" class="primary">▶ Start</button><button id="resetBtn" class="quiet" title="Level neu starten">↻ <span>Neu</span></button><button id="speedBtn" class="quiet" title="Geschwindigkeit ändern">1×</button><button id="followBtn" class="quiet" aria-pressed="true" title="Kamera folgt den Blattlingen">◎ Kamera folgt</button></div><div class="time"><span>Zeit</span> <b id="timer">00:00</b></div></div>
 <section class="musicbar" aria-label="Hintergrundmusik"><div><strong>♫ <span id="trackName">Stroll Through a Strange Land</span></strong><small>Music by Eric Matyas · <a href="https://soundimage.org/">Soundimage.org</a></small></div><div class="music-controls"><button id="musicBtn" class="quiet" aria-pressed="true">♫ An</button><button id="musicNext" class="quiet" aria-label="Nächster Musiktitel">⏭</button><input id="musicVolume" type="range" min="0" max="100" value="22" aria-label="Musiklautstärke"></div></section>
 <section class="overview"><div class="section-head"><div><div class="eyebrow">ORIENTIERUNG</div><h3>Streckenkarte</h3></div><span class="hint">Klicken zum Verschieben</span></div><canvas id="map" width="600" height="54" aria-label="Streckenübersicht"></canvas><input id="pan" type="range" min="0" max="1" value="0" aria-label="Kamera verschieben"></section>
 <section class="tools"><div class="section-head"><div><div class="eyebrow">WERKZEUGKISTE</div><h3>Fähigkeiten</h3></div><span class="hint">Auswählen, dann Figur anklicken</span></div><div id="abilities" class="abilities"></div><p id="feedback" role="status">Wähle eine Fähigkeit und klicke auf einen Blattling.</p></section>
@@ -507,6 +507,7 @@ const defs=[
  ['climb','Klettern','Überwindet senkrechte Wände.','M5 2h3v20H5zM16 2h3v20h-3zM8 5h8v3H8zM8 11h8v3H8zM8 17h8v3H8z'],
  ['float','Schirm','Bremst tiefe Stürze dauerhaft.','M2 12a10 10 0 0 1 20 0l-4-2-4 2-4-2-4 2zM11 12h3v7l-3 3-4-2v-3h3v2h1z']
 ];
+let followCamera=true,manualUntil=0;
 let idx=0,g,selected=null,speed=1,muted=false,hover=null,modalWasPaused=false,saved=false,acc=0,last=0,uiTime=0,drag=null,keys=new Set(),audio={},soundTime={};
 try{muted=localStorage.getItem('wusel-muted')==='1'}catch(e){}
 for(const name of ['select','click','success','error','build','dig','step','rescue','float','lost']){
@@ -522,7 +523,7 @@ function abilities(){let box=$('abilities');box.replaceChildren();
  b.innerHTML='<kbd>'+(i+1)+'</kbd><svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+icon+'"/></svg><span>'+label+'</span><small>'+(id==='walk'?'∞':g.stock[id]||0)+'</small>';
  b.onclick=()=>select(id);box.append(b)})
 }
-function load(n){idx=n;saved=false;g=new Game(levels[n]);try{localStorage.setItem('wusel-wege-last',String(n))}catch(e){}scene.reset(g);selected=null;hover=null;acc=0;speed=1;$('speedBtn').textContent='1×';$('pan').max=Math.max(0,g.width-800);$('pan').value=0;
+function load(n){idx=n;saved=false;g=new Game(levels[n]);try{localStorage.setItem('wusel-wege-last',String(n))}catch(e){}scene.reset(g);manualUntil=0;selected=null;hover=null;acc=0;speed=1;$('speedBtn').textContent='1×';$('pan').max=Math.max(0,g.width-800);$('pan').value=0;
  $('levelNo').textContent=String(n+1).padStart(2,'0');$('levelName').textContent=g.level.name;$('levelSub').textContent=g.level.sub;$('storyLine').textContent='Kapitel '+(g.level.chapter+1)+' · '+g.level.chapterName;
  $('feedback').textContent='Wähle eine Fähigkeit und klicke auf einen Blattling.';abilities();update(true)
 }
@@ -547,7 +548,17 @@ $('overlayBtn').onclick=()=>{if(g.state==='won'&&idx<levels.length-1){load(idx+1
 $('pauseBtn').onclick=start;$('resetBtn').onclick=()=>{load(idx);play('click')};
 $('speedBtn').onclick=()=>{speed=speed===1?2:speed===2?3:1;$('speedBtn').textContent=speed+'×';play('select')};
 $('soundBtn').onclick=()=>{muted=!muted;try{localStorage.setItem('wusel-muted',muted?'1':'0')}catch(e){}soundUI();play('click')};
-function pan(x){scene.pan(x);$('pan').value=Math.round(scene.cam)}
+function followUI(){$('followBtn').textContent=followCamera?'◎ Kamera folgt':'◎ Kamera frei';$('followBtn').setAttribute('aria-pressed',String(followCamera))}
+$('followBtn').onclick=()=>{followCamera=!followCamera;manualUntil=0;followUI()};
+function followStep(dt,now){
+ if(!followCamera||now<manualUntil||drag||g.state!=='playing'||g.paused)return;
+ let lead=null;for(let u of g.walkers){if(u.alive&&u.job!=='block'&&(!lead||u.x>lead.x))lead=u}
+ if(!lead)return;
+ let target=Math.max(0,Math.min(Math.max(0,g.width-800),lead.x-800*.52));
+ let next=scene.cam+(target-scene.cam)*(1-Math.exp(-4*dt));
+ scene.pan(next);$('pan').value=Math.round(scene.cam)
+}
+function pan(x){manualUntil=performance.now()+3500;scene.pan(x);$('pan').value=Math.round(scene.cam)}
 $('pan').oninput=e=>pan(Number(e.target.value));
 $('map').onclick=e=>{let r=e.currentTarget.getBoundingClientRect();pan((e.clientX-r.left)/r.width*g.width-400)};
 function pos(e){let r=world.getBoundingClientRect();return {x:(e.clientX-r.left)/r.width*800+scene.cam,y:(e.clientY-r.top)/r.height*432}}
@@ -582,9 +593,9 @@ function frame(now){let dt=last?Math.min(.075,Math.max(0,(now-last)/1000)):0;las
 
  if(g.state==='playing'&&!g.paused){acc+=dt*speed;let n=0;while(acc>=1/60&&n++<15){g.tick(1/60);acc-=1/60}}else acc=0;
  for(let ev of g.events){play(ev.type);scene.burst(ev.x,ev.y,ev.type)}g.events.length=0;
- scene.draw(g,g.time,dt,hover);uiTime+=dt;if(uiTime>.12){update();uiTime=0}requestAnimationFrame(frame)
+ followStep(dt,now);scene.draw(g,g.time,dt,hover);uiTime+=dt;if(uiTime>.12){update();uiTime=0}requestAnimationFrame(frame)
 }
-let resume=0;try{let v=Number(localStorage.getItem('wusel-wege-last'));if(Number.isInteger(v)&&v>=0&&v<levels.length)resume=v}catch(e){}soundUI();load(resume);requestAnimationFrame(frame);
+let resume=0;try{let v=Number(localStorage.getItem('wusel-wege-last'));if(Number.isInteger(v)&&v>=0&&v<levels.length)resume=v}catch(e){}soundUI();followUI();load(resume);requestAnimationFrame(frame);
 })();</script><script>/* Local soundtrack playlist */
 (function(){
 'use strict';
