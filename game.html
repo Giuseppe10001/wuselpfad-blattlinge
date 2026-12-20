@@ -507,7 +507,7 @@ const defs=[
  ['climb','Klettern','Überwindet senkrechte Wände.','M5 2h3v20H5zM16 2h3v20h-3zM8 5h8v3H8zM8 11h8v3H8zM8 17h8v3H8z'],
  ['float','Schirm','Bremst tiefe Stürze dauerhaft.','M2 12a10 10 0 0 1 20 0l-4-2-4 2-4-2-4 2zM11 12h3v7l-3 3-4-2v-3h3v2h1z']
 ];
-let idx=0,g,selected='build',speed=1,muted=false,hover=null,modalWasPaused=false,saved=false,acc=0,last=0,uiTime=0,drag=null,keys=new Set(),audio={},soundTime={};
+let idx=0,g,selected=null,speed=1,muted=false,hover=null,modalWasPaused=false,saved=false,acc=0,last=0,uiTime=0,drag=null,keys=new Set(),audio={},soundTime={};
 try{muted=localStorage.getItem('wusel-muted')==='1'}catch(e){}
 for(const name of ['select','click','success','error','build','dig','step','rescue','float','lost']){
  audio[name]=Array.from({length:2},()=>{let a=new Audio(window.WUSEL_AUDIO[name+'.ogg']);a.preload='auto';a.volume=.28;return a})
@@ -522,7 +522,7 @@ function abilities(){let box=$('abilities');box.replaceChildren();
  b.innerHTML='<kbd>'+(i+1)+'</kbd><svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+icon+'"/></svg><span>'+label+'</span><small>'+(id==='walk'?'∞':g.stock[id]||0)+'</small>';
  b.onclick=()=>select(id);box.append(b)})
 }
-function load(n){idx=n;saved=false;g=new Game(levels[n]);try{localStorage.setItem('wusel-wege-last',String(n))}catch(e){}scene.reset(g);selected='build';hover=null;acc=0;speed=1;$('speedBtn').textContent='1×';$('pan').max=Math.max(0,g.width-800);$('pan').value=0;
+function load(n){idx=n;saved=false;g=new Game(levels[n]);try{localStorage.setItem('wusel-wege-last',String(n))}catch(e){}scene.reset(g);selected=null;hover=null;acc=0;speed=1;$('speedBtn').textContent='1×';$('pan').max=Math.max(0,g.width-800);$('pan').value=0;
  $('levelNo').textContent=String(n+1).padStart(2,'0');$('levelName').textContent=g.level.name;$('levelSub').textContent=g.level.sub;$('storyLine').textContent='Kapitel '+(g.level.chapter+1)+' · '+g.level.chapterName;
  $('feedback').textContent='Wähle eine Fähigkeit und klicke auf einen Blattling.';abilities();update(true)
 }
@@ -554,7 +554,7 @@ function pos(e){let r=world.getBoundingClientRect();return {x:(e.clientX-r.left)
 function nearest(p,touch=false){let best=null,dist=touch?48:29;for(let u of g.walkers){if(!u.alive)continue;let d=Math.hypot(u.x-p.x,(u.y-22)-p.y);if(d<dist){dist=d;best=u}}return best}
 world.addEventListener('pointerdown',e=>{drag={x:e.clientX,cam:scene.cam,moved:false};try{world.setPointerCapture(e.pointerId)}catch(err){}});
 world.addEventListener('pointermove',e=>{if(drag&&Math.abs(e.clientX-drag.x)>7){drag.moved=true;let r=world.getBoundingClientRect();pan(drag.cam-(e.clientX-drag.x)*800/r.width)}let u=nearest(pos(e),e.pointerType==="touch");hover=u?u.id:null;world.style.cursor=u?'pointer':'grab'});
-world.addEventListener('pointerup',e=>{if(drag&&!drag.moved&&g.state==='playing'){let u=nearest(pos(e),e.pointerType==="touch");if(u){let ok=g.assign(selected,u.id);if(!ok){play('error');$('feedback').textContent='Diese Fähigkeit kann hier gerade nicht zugewiesen werden.'}else{$('feedback').textContent=defs.find(v=>v[0]===selected)[1]+' zugewiesen.';abilities()}}}drag=null});
+world.addEventListener('pointerup',e=>{if(drag&&!drag.moved&&g.state==='playing'){let u=nearest(pos(e),e.pointerType==="touch");if(u){if(!selected){$('feedback').textContent='Wähle zuerst eine Fähigkeit.';drag=null;return}let ok=g.assign(selected,u.id);if(!ok){play('error');$('feedback').textContent='Diese Fähigkeit kann hier gerade nicht zugewiesen werden.'}else{$('feedback').textContent=defs.find(v=>v[0]===selected)[1]+' zugewiesen.';abilities()}}}drag=null});
 world.addEventListener('pointercancel',()=>{drag=null;hover=null});world.addEventListener('pointerleave',()=>{hover=null});
 function openDialog(kind){modalWasPaused=g.paused;if(g.state==='playing')g.paused=true;let content=$('dialogContent');
  if(kind==='help'){content.innerHTML='<h2>So geht’s</h2><p>Die Blattlinge laufen von selbst zum Ziel. Hilf ihnen über Schluchten und durch Erde.</p><ol><li>Starte den Einsatz und wähle unten eine Fähigkeit.</li><li>Klicke auf einen Blattling. Die Anzahl ist begrenzt.</li><li>Verschiebe die Ansicht über die Karte, den Regler oder durch Ziehen im Spielfeld.</li></ol><p>Leertaste pausiert, 1–7 wählen Fähigkeiten, Pfeiltasten verschieben die Ansicht, R startet neu. Stopper lassen sich mit Laufen wieder freigeben. Schirm und Klettern bleiben dauerhaft aktiv.</p>'}
@@ -574,12 +574,12 @@ dialog.addEventListener('close',()=>{if(g.state==='playing')g.paused=modalWasPau
 document.addEventListener('keydown',e=>{if(dialog.open||/INPUT|BUTTON/.test(e.target.tagName)&&e.code==='Space')return;
  if(['Space','ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.code))e.preventDefault();
  if(e.repeat&&['Space','KeyR'].includes(e.code))return;
- if(e.code==='Space')start();else if(e.code==='KeyR'){load(idx);play('click')}else if(/^Digit[1-7]$/.test(e.code)){let a=defs[Number(e.code.slice(-1))-1][0];if(a==='walk'||g.stock[a])select(a)}else keys.add(e.code)
+ if(e.code==='Space')start();else if(e.code==='KeyR'){load(idx);play('click')}else if(/^Digit[1-7]$/.test(e.code)){let a=defs[Number(e.code.slice(-1))-1][0];if(a==='walk'||g.stock[a])select(a)}else if(!e.repeat&&['ArrowLeft','KeyA','ArrowRight','KeyD'].includes(e.code)){let dir=['ArrowRight','KeyD'].includes(e.code)?1:-1;pan(scene.cam+dir*100)}
 });
 document.addEventListener('keyup',e=>keys.delete(e.code));window.addEventListener('blur',()=>{keys.clear();if(g.state==='playing'){g.paused=true;update(true)}});
 window.addEventListener('resize',()=>scene.resize());document.addEventListener('visibilitychange',()=>{last=0;acc=0;if(document.hidden&&g.state==='playing'){g.paused=true;update(true)}});
 function frame(now){let dt=last?Math.min(.075,Math.max(0,(now-last)/1000)):0;last=now;
- if(!dialog.open){let dir=(keys.has('ArrowRight')||keys.has('KeyD')?1:0)-(keys.has('ArrowLeft')||keys.has('KeyA')?1:0);if(dir)pan(scene.cam+dir*420*dt)}
+
  if(g.state==='playing'&&!g.paused){acc+=dt*speed;let n=0;while(acc>=1/60&&n++<15){g.tick(1/60);acc-=1/60}}else acc=0;
  for(let ev of g.events){play(ev.type);scene.burst(ev.x,ev.y,ev.type)}g.events.length=0;
  scene.draw(g,g.time,dt,hover);uiTime+=dt;if(uiTime>.12){update();uiTime=0}requestAnimationFrame(frame)
