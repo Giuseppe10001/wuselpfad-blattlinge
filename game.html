@@ -29,7 +29,7 @@ body{background:radial-gradient(ellipse at 18% 0,#28545b 0,transparent 46%),radi
 @media(max-width:650px){.mark svg{width:32px}.brand h1::after{font-size:8px;padding:2px 3px;margin-left:4px}}
 
 .music-controls{flex-wrap:wrap;justify-content:flex-end}.musicbar>div:first-child{min-width:0}.musicbar strong{overflow-wrap:anywhere}
-</style><style>.device-back{display:inline-flex;align-items:center;color:#a9c5c8;text-decoration:none;padding:8px;font-size:13px;border:1px solid #315562;border-radius:10px}.device-back:hover{color:#ffcf77}.desktop-mode .shell{max-width:1180px}.mobile-mode .shell{display:flex;flex-direction:column;padding:8px;gap:8px}.mobile-mode .top{order:1;margin:0}.mobile-mode .mission{order:2;border-radius:14px;padding:10px;gap:8px}.mobile-mode .tools{order:3;margin:0;padding:8px;position:sticky;top:0;z-index:5;box-shadow:0 3px 12px #10232d99}.mobile-mode .stage{order:4;border:1px solid #48747b;border-radius:10px}.mobile-mode .transport{order:5;border-radius:12px}.mobile-mode .musicbar{order:6;margin:0}.mobile-mode .overview{order:7;margin:0}.mobile-mode footer{order:8;margin:0}.mobile-mode .tools .section-head h3{font-size:15px}.mobile-mode .tools .eyebrow,.mobile-mode .tools .hint{display:none}.mobile-mode .abilities{display:flex;gap:5px;margin:6px 0 0;overflow-x:auto;padding-bottom:3px}.mobile-mode .ability{min-width:55px;min-height:57px;flex:1;font-size:10px;padding:4px}.mobile-mode .ability svg{width:20px;height:20px}.mobile-mode .ability kbd{display:none}.mobile-mode #feedback{margin:4px 0 0;font-size:11px;min-height:0}.mobile-mode #world{touch-action:none}.mobile-mode .top-actions{gap:4px}.mobile-mode .device-back{font-size:11px;padding:5px}.mobile-mode .brand p{display:none}.mobile-mode .mission h2{font-size:22px}.mobile-mode .stats{width:100%}.mobile-mode .transport-left{gap:4px;flex-wrap:wrap}.mobile-mode .musicbar{flex-wrap:wrap}.mobile-mode .overlay .card{padding:9px}.mobile-mode .overlay .card h3{font-size:17px}.mobile-mode .overlay .card p{font-size:11px;margin:3px 0}.mobile-mode .overlay .primary{min-height:30px;padding:4px 9px}</style></head>
+</style><style>.device-back{display:inline-flex;align-items:center;color:#a9c5c8;text-decoration:none;padding:8px;font-size:13px;border:1px solid #315562;border-radius:10px}.device-back:hover{color:#ffcf77}.desktop-mode .shell{max-width:1180px}.mobile-mode .shell{display:flex;flex-direction:column;padding:8px;gap:8px}.mobile-mode .top{order:1;margin:0}.mobile-mode .mission{order:2;border-radius:14px;padding:10px;gap:8px}.mobile-mode .tools{order:3;margin:0;padding:8px;position:sticky;top:0;z-index:5;box-shadow:0 3px 12px #10232d99}.mobile-mode .stage{order:4;border:1px solid #48747b;border-radius:10px}.mobile-mode .transport{order:5;border-radius:12px}.mobile-mode .musicbar{order:6;margin:0}.mobile-mode .overview{order:7;margin:0}.mobile-mode footer{order:8;margin:0}.mobile-mode .tools .section-head h3{font-size:15px}.mobile-mode .tools .eyebrow,.mobile-mode .tools .hint{display:none}.mobile-mode .abilities{display:flex;gap:5px;margin:6px 0 0;overflow-x:auto;padding-bottom:3px}.mobile-mode .ability{min-width:55px;min-height:57px;flex:1;font-size:10px;padding:4px}.mobile-mode .ability svg{width:20px;height:20px}.mobile-mode .ability kbd{display:none}.mobile-mode #feedback{margin:4px 0 0;font-size:11px;min-height:0}.mobile-mode #world{touch-action:none}.mobile-mode .top-actions{gap:4px}.mobile-mode .device-back{font-size:11px;padding:5px}.mobile-mode .brand p{display:none}.mobile-mode .mission h2{font-size:22px}.mobile-mode .stats{width:100%}.mobile-mode .transport-left{gap:4px;flex-wrap:wrap}.mobile-mode .musicbar{flex-wrap:wrap}.mobile-mode .overlay .card{padding:9px}.mobile-mode .overlay .card h3{font-size:17px}.mobile-mode .overlay .card p{font-size:11px;margin:3px 0}.mobile-mode .overlay .primary{min-height:30px;padding:4px 9px}</style><style>.tutorial-hint{margin:8px 0;padding:12px 16px;border:1px solid #ffcf77;border-radius:12px;background:#293f40;color:#ffe1a0;font-weight:650}.tutorial-hint[hidden]{display:none}</style></head>
 <body>
 <main class="shell">
 <header class="top">
@@ -40,6 +40,7 @@ body{background:radial-gradient(ellipse at 18% 0,#28545b 0,transparent 46%),radi
  <div><div class="eyebrow"><span class="dot"></span> EINSATZ <span id="levelNo">01</span> / <span id="levelTotal">130</span></div><h2 id="levelName"></h2><p id="levelSub"></p><p id="storyLine" class="story-line"></p></div>
  <div class="stats"><div><span>Gerettet</span><strong id="rescued">0 / 8</strong></div><div><span>Unterwegs</span><strong id="active">0</strong></div><div><span>Warten</span><strong id="waiting">12</strong></div></div>
 </section>
+<aside id="tutorialHint" class="tutorial-hint" hidden aria-live="polite"></aside>
 <section class="stage" id="stage">
  <canvas id="world" width="800" height="432" aria-label="Spielfeld. Wähle eine Fähigkeit und klicke auf eine Figur."></canvas>
  <div class="stage-tag" id="stageTag">BEREIT</div>
@@ -147,7 +148,8 @@ function generate(i){
 }
 root.WuselChapters=chapters.map(([name,story])=>({name,story}));
 root.WuselLevels=Array.from({length:130},(_,i)=>generate(i));
-})(globalThis);</script><script>/* Wuselpfad – simulation */
+})(globalThis);
+;globalThis.WuselLevels.push({"name":"Bonus · Die letzte Prüfung","sub":"Verbinde die Schluchten und Kammern mit sehr wenigen Fähigkeiten.","chapter":9,"episode":13,"chapterName":"Morgenlicht","story":"Der Leuchtturm öffnet seine letzte Kammer. Schaffe es mit deiner Gruppe durch die gesamte Prüfung.","total":18,"target":17,"spawn":[10,44],"stock":{"block":1,"build":5,"bash":8,"dig":0,"climb":0,"float":1},"rects":[[0,44,52,10,1],[52,43,3,11,1],[55,42,2,12,1],[57,41,3,13,1],[60,40,24,14,1],[96,40,30,14,1],[126,41,2,13,1],[128,42,3,12,1],[131,43,2,11,1],[133,44,51,10,1],[195,44,30,10,1],[225,43,3,11,1],[228,42,2,12,1],[230,41,42,13,1],[272,42,2,12,1],[274,43,2,11,1],[276,44,39,10,1],[30,34,22,2,2],[40,37,5,7,1],[156,36,6,8,1],[253,33,7,8,1],[315,44,99,10,1],[425,44,50,10,1],[486,44,66,10,1],[345,34,22,2,2],[355,37,6,7,1],[367,34,27,2,2],[377,36,7,8,1],[552,44,108,10,1],[672,45,66,9,1],[582,34,22,2,2],[592,36,6,8,1],[604,34,24,2,2],[614,36,7,8,1],[628,34,22,2,2],[638,36,7,8,1]],"plan":[{"skill":"bash","x":36,"all":false},{"skill":"build","x":78,"all":false},{"skill":"bash","x":152,"all":false},{"skill":"build","x":178,"all":false},{"skill":"bash","x":249,"all":false},{"skill":"bash","x":351,"all":false},{"skill":"bash","x":373,"all":false},{"skill":"build","x":408,"all":false},{"skill":"build","x":469,"all":false},{"skill":"bash","x":588,"all":false},{"skill":"bash","x":610,"all":false},{"skill":"bash","x":634,"all":false},{"skill":"build","x":654,"all":false}],"exit":[716,45],"w":738},{"name":"Tutorial · Erste Brücke","sub":"Lerne die Steuerung kennen.","chapter":0,"episode":-1,"chapterName":"Training","story":"Hilf den Blattlingen über ihre erste Lücke.","w":90,"total":4,"target":3,"spawn":[10,44],"exit":[76,44],"stock":{"block":0,"build":3,"bash":0,"dig":0,"climb":0,"float":0},"rects":[[0,44,36,10,1],[44,44,46,10,1]],"plan":[{"skill":"build","x":30,"all":false}]});</script><script>/* Wuselpfad – simulation */
 (function(root){
 'use strict';
 const T=8,H=54,HEIGHT=H*T;
@@ -508,6 +510,7 @@ const defs=[
  ['float','Schirm','Bremst tiefe Stürze dauerhaft.','M2 12a10 10 0 0 1 20 0l-4-2-4 2-4-2-4 2zM11 12h3v7l-3 3-4-2v-3h3v2h1z']
 ];
 let followCamera=true,manualUntil=0;
+const BONUS=130,TRAINING=131,LAST_NORMAL=129;let trainingDone=false,bonusOpen=false;try{trainingDone=localStorage.getItem('wusel-training-v5')==='1';bonusOpen=localStorage.getItem('wusel-bonus-v5')==='1'}catch(e){}
 let idx=0,g,selected=null,speed=1,muted=false,hover=null,modalWasPaused=false,saved=false,acc=0,last=0,uiTime=0,drag=null,keys=new Set(),audio={},soundTime={};
 try{muted=localStorage.getItem('wusel-muted')==='1'}catch(e){}
 for(const name of ['select','click','success','error','build','dig','step','rescue','float','lost']){
@@ -523,28 +526,29 @@ function abilities(){let box=$('abilities');box.replaceChildren();
  b.innerHTML='<kbd>'+(i+1)+'</kbd><svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+icon+'"/></svg><span>'+label+'</span><small>'+(id==='walk'?'∞':g.stock[id]||0)+'</small>';
  b.onclick=()=>select(id);box.append(b)})
 }
-function load(n){idx=n;saved=false;g=new Game(levels[n]);try{localStorage.setItem('wusel-wege-last',String(n))}catch(e){}scene.reset(g);manualUntil=0;selected=null;hover=null;acc=0;speed=1;$('speedBtn').textContent='1×';$('pan').max=Math.max(0,g.width-800);$('pan').value=0;
- $('levelNo').textContent=String(n+1).padStart(2,'0');$('levelName').textContent=g.level.name;$('levelSub').textContent=g.level.sub;$('storyLine').textContent='Kapitel '+(g.level.chapter+1)+' · '+g.level.chapterName;
+function load(n){idx=n;saved=false;g=new Game(levels[n]);try{if(n<=BONUS)localStorage.setItem('wusel-last-v5',String(n))}catch(e){}scene.reset(g);manualUntil=0;selected=null;hover=null;acc=0;speed=1;$('speedBtn').textContent='1×';$('pan').max=Math.max(0,g.width-800);$('pan').value=0;
+ $('levelNo').textContent=n===TRAINING?'T':n===BONUS?'Bonus':String(n+1).padStart(2,'0');$('levelName').textContent=g.level.name;$('levelSub').textContent=g.level.sub;$('storyLine').textContent='Kapitel '+(g.level.chapter+1)+' · '+g.level.chapterName;
  $('feedback').textContent='Wähle eine Fähigkeit und klicke auf einen Blattling.';abilities();update(true)
 }
 function start(){if(g.state==='ready'){g.start();play('click')}else if(g.state==='playing'){g.paused=!g.paused;play('click')}else {load(idx);g.start();play('click')}update(true)}
-function save(){if(saved)return;saved=true;try{let key='wusel-wege-stars-'+idx;localStorage.setItem(key,Math.max(Number(localStorage.getItem(key))||0,g.stars))}catch(e){}}
+function save(){if(saved)return;saved=true;if(idx===TRAINING){trainingDone=true;try{localStorage.setItem('wusel-training-v5','1')}catch(e){}return}if(idx===LAST_NORMAL){bonusOpen=true;try{localStorage.setItem('wusel-bonus-v5','1')}catch(e){}}try{let key='wusel-wege-stars-'+idx;localStorage.setItem(key,Math.max(Number(localStorage.getItem(key))||0,g.stars))}catch(e){}}
 function update(force){$('rescued').textContent=g.rescued+' / '+g.level.target;$('active').textContent=g.spawned-g.rescued-g.lost;$('waiting').textContent=g.level.total-g.spawned;
  let sec=Math.floor(g.time);$('timer').textContent=String(Math.floor(sec/60)).padStart(2,'0')+':'+String(sec%60).padStart(2,'0');
  let tag=g.state==='ready'?'BEREIT':g.state==='won'?'GERETTET':g.state==='lost'?'EINSATZ BEENDET':g.paused?'PAUSE':'IM EINSATZ';
  $('stageTag').textContent=tag;$('pauseBtn').textContent=g.state==='ready'?'▶ Start':g.state==='playing'?(g.paused?'▶ Weiter':'Ⅱ Pause'):'↻ Neu';
  let show=g.state!=='playing';$('overlay').hidden=!show;
- $('storyText').hidden=!(g.state==='ready'&&g.level.episode===0)&&!(g.state==='won'&&idx===levels.length-1);$('storyText').textContent=g.state==='won'&&idx===levels.length-1?'Die Dorflichter leuchten wieder. Das Morgenfest kann beginnen!':g.level.story;
- if(show){$('overlayLabel').textContent='KAPITEL '+(g.level.chapter+1)+' · '+g.level.chapterName+' / '+String(idx+1).padStart(3,'0');
+ $('storyText').hidden=!(g.state==='ready'&&g.level.episode===0)&&!(g.state==='won'&&(idx===LAST_NORMAL||idx===BONUS));$('storyText').textContent=g.state==='won'&&(idx===LAST_NORMAL||idx===BONUS)?(idx===BONUS?'Auch die letzte Kammer ist geschafft!':'Die Dorflichter leuchten wieder. Die Bonus-Prüfung ist frei!'):g.level.story;
+ if(show){$('overlayLabel').textContent=idx===TRAINING?'TUTORIAL':idx===BONUS?'BONUS · SCHWIERIG':'KAPITEL '+(g.level.chapter+1)+' · '+g.level.chapterName+' / '+String(idx+1).padStart(3,'0');
  if(g.state==='ready'){$('overlayTitle').textContent=g.level.name;$('overlayText').textContent='Rette mindestens '+g.level.target+' von '+g.level.total+' Blattlinge. Wähle eine Fähigkeit und klicke auf eine Figur.';$('overlayBtn').textContent='Spiel starten →'}
- else if(g.state==='won'){$('overlayTitle').textContent='Einsatz geschafft!';$('overlayText').textContent=g.rescued+' gerettet · '+g.lost+' verloren · '+('★'.repeat(g.stars)) ;$('overlayBtn').textContent=idx<levels.length-1?'Nächstes Level →':'Noch einmal ↻';save()}
+ else if(g.state==='won'){$('overlayTitle').textContent='Einsatz geschafft!';$('overlayText').textContent=g.rescued+' gerettet · '+g.lost+' verloren · '+('★'.repeat(g.stars)) ;$('overlayBtn').textContent=idx===TRAINING?'Zu Level 1 →':idx===LAST_NORMAL?'Bonus-Level →':idx===BONUS?'Von vorn starten ↻':'Nächstes Level →';save()}
  else {$('overlayTitle').textContent='Einsatz beendet';$('overlayText').textContent=g.rescued+' von '+g.level.target+' gerettet. Versuche es erneut.';$('overlayBtn').textContent='Erneut versuchen ↻'}
  }
+ let hint=$('tutorialHint');if(hint){hint.hidden=idx!==TRAINING;hint.textContent=idx===TRAINING?(g.state==='won'?'Gut gemacht! Weiter geht es mit Level 1.':!selected?'1. Start drücken, dann Brücke auswählen.':(document.documentElement.classList.contains('mobile-mode')?'2. Tippe den vordersten Blattling vor der Lücke an.':'2. Klicke den vordersten Blattling vor der Lücke an.')):''}
  let finish=$('finishBtn');if(finish)finish.hidden=!(g.state==='playing'&&g.rescued>=g.level.target);
 }
 let finish=document.createElement('button');finish.id='finishBtn';finish.className='quiet';finish.textContent='Abschließen';finish.hidden=true;$('speedBtn').after(finish);
 finish.onclick=()=>{g.finishEarly();update(true)};
-$('overlayBtn').onclick=()=>{if(g.state==='won'&&idx<levels.length-1){load(idx+1);play('click');update(true)}else start()};
+$('overlayBtn').onclick=()=>{if(g.state==='won'){load(idx===TRAINING||idx===BONUS?0:idx+1);play('click');update(true)}else start()};
 $('pauseBtn').onclick=start;$('resetBtn').onclick=()=>{load(idx);play('click')};
 $('speedBtn').onclick=()=>{speed=speed===1?2:speed===2?3:1;$('speedBtn').textContent=speed+'×';play('select')};
 $('soundBtn').onclick=()=>{muted=!muted;try{localStorage.setItem('wusel-muted',muted?'1':'0')}catch(e){}soundUI();play('click')};
@@ -574,10 +578,12 @@ function openDialog(kind){modalWasPaused=g.paused;if(g.state==='playing')g.pause
  let picker=$('chapterSelect'),list=$('levelList');
  WuselChapters.forEach((ch,i)=>{let o=document.createElement('option');o.value=i;o.textContent=(i+1)+'. '+ch.name;picker.append(o)});picker.value=g.level.chapter;
  function showChapter(){let ch=Number(picker.value);$('chapterStory').textContent=WuselChapters[ch].story;list.replaceChildren();
- levels.forEach((l,i)=>{if(l.chapter!==ch)return;let b=document.createElement('button'),stars=0;try{stars=Number(localStorage.getItem('wusel-wege-stars-'+i))||0}catch(e){}
+ levels.forEach((l,i)=>{if(i>LAST_NORMAL||l.chapter!==ch)return;let b=document.createElement('button'),stars=0;try{stars=Number(localStorage.getItem('wusel-wege-stars-'+i))||0}catch(e){}
  b.className=i===idx?'current-level':'';b.textContent=String(i+1).padStart(3,'0')+(stars?' ★'.repeat(stars):'');let label=document.createElement('small');label.textContent=l.name;b.append(label);b.title=l.name;b.onclick=()=>{dialog.close();load(i)};list.append(b)})}
+ if(bonusOpen){let b=document.createElement('button');b.textContent='Bonus · Die letzte Prüfung';b.onclick=()=>{dialog.close();load(BONUS)};content.append(b)}
  picker.onchange=showChapter;showChapter()
  }
+ if(kind==='help'){let b=document.createElement('button');b.className='quiet';b.textContent='Tutorial wiederholen';b.onclick=()=>{dialog.close();load(TRAINING)};content.append(b)}
  dialog.showModal();update(true)
 }
 $('helpBtn').onclick=()=>openDialog('help');$('levelsBtn').onclick=()=>openDialog('levels');$('closeDialog').onclick=()=>dialog.close();
@@ -595,7 +601,7 @@ function frame(now){let dt=last?Math.min(.075,Math.max(0,(now-last)/1000)):0;las
  for(let ev of g.events){play(ev.type);scene.burst(ev.x,ev.y,ev.type)}g.events.length=0;
  followStep(dt,now);scene.draw(g,g.time,dt,hover);uiTime+=dt;if(uiTime>.12){update();uiTime=0}requestAnimationFrame(frame)
 }
-let resume=0;try{let v=Number(localStorage.getItem('wusel-wege-last'));if(Number.isInteger(v)&&v>=0&&v<levels.length)resume=v}catch(e){}soundUI();followUI();load(resume);requestAnimationFrame(frame);
+let resume=trainingDone?0:TRAINING;try{let raw=localStorage.getItem('wusel-last-v5'),v=Number(raw);if(trainingDone&&raw!==null&&Number.isInteger(v)&&v>=0&&v<=BONUS&&(v!==BONUS||bonusOpen))resume=v}catch(e){}soundUI();followUI();load(resume);requestAnimationFrame(frame);
 })();</script><script>/* Local soundtrack playlist */
 (function(){
 'use strict';
